@@ -1,0 +1,24 @@
+id: green_taxi_backfill
+namespace: zoomcamp.module2
+
+inputs:
+  - name: year
+    type: INT
+
+tasks:
+  - id: download_all_months
+    type: io.kestra.plugin.scripts.shell.Script
+    runner: PROCESS
+    script: |
+      i=1
+      while [ $i -le 7 ]; do
+        MONTH_PAD=$(printf "%02d" $i)
+        URL="https://github.com/DataTalksClub/nyc-tlc-data/releases/download/green/green_tripdata_{{ inputs.year }}-$MONTH_PAD.parquet"
+        echo "Downloading $URL"
+        wget -nc $URL || echo "File $URL not found, skipping..."
+        i=$((i + 1))
+      done
+
+  - id: finish
+    type: io.kestra.core.tasks.log.Log
+    message: "Completed green taxi 2021 backfill"
